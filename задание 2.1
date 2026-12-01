@@ -1,0 +1,53 @@
+﻿using System;
+
+class Program
+{
+    static void Main()
+    {
+        string s = Console.ReadLine() ?? "";
+        string t = Console.ReadLine() ?? "";
+
+        Console.WriteLine(MinCyclicShift(s, t));
+    }
+
+    static int[] PrefixFunction(string str)
+    {
+        int n = str.Length;
+        int[] pi = new int[n];
+        for (int i = 1; i < n; i++)
+        {
+            int j = pi[i - 1];
+            while (j > 0 && str[i] != str[j])
+                j = pi[j - 1];
+            if (str[i] == str[j])
+                j++;
+            pi[i] = j;
+        }
+        return pi;
+    }
+
+    static int MinCyclicShift(string s, string t)
+    {
+        int n = s.Length;
+
+        // По условию строки одной длины; на всякий случай проверяем
+        if (n != t.Length || n == 0) return -1;
+
+        string combined = t + "#" + s + s;
+        int[] pi = PrefixFunction(combined);
+
+        int maxStart = -1; // максимальный стартовый индекс вхождения T в S+S
+        for (int i = t.Length + 1; i < combined.Length; i++)
+        {
+            if (pi[i] == t.Length)
+            {
+                int start = i - 2 * t.Length; // индекс начала вхождения в S+S
+                if (start > maxStart) maxStart = start;
+            }
+        }
+
+        if (maxStart == -1) return -1;
+
+        return (n - maxStart) % n;
+    }
+}
